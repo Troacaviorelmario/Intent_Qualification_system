@@ -57,12 +57,10 @@ python Intent_Qualification_base.py
 The script starts llama-server and builds or loads the cached embeddings and IVF index. Evaluation results, structured extractions and latencies are appended to `search_results.jsonl`.
 
 ## Evaluation
-- Twelve evaluation queries executed sequentially across repeated runs.
+- Twelve evaluation queries each executed once sequentially.
 - Separate latency measurements for structured extraction and semantic search.
 - Structured outputs, hyperparameters and Top-10 results saved in JSONL format.
 - Mean, median and P95 latency reported for each processing stage.
-- IVF retrieval fidelity assessed against exhaustive search when that comparison is performed.
-
 ## Results
 
 Sequential execution latency, in seconds:
