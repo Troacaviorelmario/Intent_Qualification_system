@@ -37,12 +37,12 @@ For scalability purposes and reduced semantic search latency, the vector embeddi
 - At the end, numerical filtering was applied for the founding year, revenue  and employee count  ( greater, under, equal), followed by the selection of the top 10 candidates.
 
 ## Implementation Decisions
-My architecture introduces new features that enhance search quality but also increases computational overhead, so I must answer the following questions:
-- Why compare corresponding feature groups?: They allow the semantic search to concentrate on the most relevant business details such as core offerings, target markets, etc.
-- Why use weighted softmin?: Softmin allows equilibrium between through penalising the final score for weak matches on class features.
-- Why keep numerical comparisons outside semantic scoring?: It acts as a direct filter for user specific queries.
-- Why use IVF, and what does approximation change? It limits the comparison space between the query and company embeddings, only comparing within the selected clusters.
-- How are missing fields handled?: Empty company feature groups receive a similarity score of zero and companies missing a required numerical value are excluded by the corresponding filter.
+
+- **Corresponding feature groups:** Query requirements are compared with matching company fields to reduce interference between unrelated attributes.
+- **Weighted softmin:** Aggregation emphasizes weak feature matches, limiting their compensation by strong matches elsewhere. Weights are manually selected and normalized over active query groups.
+- **Numerical filtering:** Explicit comparisons enforce founding-year, revenue and employee-count constraints independently of semantic similarity.
+- **IVF retrieval:** Only selected clusters are explored to reduce vector comparisons. This may omit relevant candidates and introduces a recall–latency trade-off.
+- **Missing fields:** Empty company groups receive a score of zero, representing missing evidence rather than a confirmed contradiction. Missing numerical values are excluded when the corresponding constraint is required.
 
 ## Installation
 Install the Python dependencies and a compatible PyTorch build. Download the LFM3-1.7B Q4 GGUF model and configure its path (also replace in my code) and the llama.cpp executable. Nemotron embeddings are loaded through Sentence Transformers.
@@ -73,14 +73,18 @@ Sequential execution latency, in seconds:
 | Semantic search | 1.66 | 1.64 | 2.83 |
 
 ## Limitations
-- Extraction variability
-- Missing or inconsistent company data
-- Approximate retrieval may omit candidates
-- Semantic similarity does not establish that every requirement is satisfied
-- Performance at larger scales requires separate benchmarking
+- Structured extraction may omit or misinterpret requirements.
+- Missing, inconsistent or duplicate company records can affect results.
+- IVF may omit candidates located in unexplored clusters.
+- Semantic similarity does not guarantee that every requirement is satisfied.
+- Feature weights are manually selected.
+- Large-scale performance and semantic relevance require further evaluation.
 
 ## Reproducibility
-[Seeds, model versions, hyperparameters, index configuration, and evaluation commands]
+Evaluation records include the original query, structured extraction, `tau`, `nprobe`, concurrency, component latencies and Top-10 results.
+
+Cached embeddings and IVF indices can be reused. Rebuilding the index may produce different clusters unless random seeds and model versions are fixed.
 
 ## Repository Structure
-[Main pipeline, evaluation scripts, configuration, and output locations]
+- `Intent_Qualification_base.py`: query extraction, embedding generation, index construction, retrieval and evaluation.
+- `search_results.jsonl`: saved evaluation outputs and latency measurements.
