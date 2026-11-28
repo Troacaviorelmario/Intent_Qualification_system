@@ -80,6 +80,16 @@ Sequential execution latency, in seconds:
 - Feature weights are manually selected.
 - Large-scale performance and semantic relevance require further evaluation.
 
+## Future Improvements
+
+- Evaluate a faster query-extraction model or a limited reasoning budget while preserving extraction completeness.
+- Compare IVF against exhaustive search to measure retrieval fidelity and latency across different `nprobe` values.
+- Benchmark larger datasets to assess index construction time, memory usage and query throughput.
+- Explore hybrid retrieval combining semantic similarity with BM25.
+- Calibrate feature weights using an independently labelled evaluation set.
+- Improve handling of geographic constraints, duplicate records and conflicting company attributes.
+- Distinguish verified matches from uncertain candidates and allow queries to return no qualified results.
+
 ## Reproducibility
 Evaluation records include the original query, structured extraction, `tau`, `nprobe`, concurrency, component latencies and Top-10 results.
 
